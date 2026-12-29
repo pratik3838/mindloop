@@ -1,0 +1,28 @@
+name: Build MindLoop APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.5'
+      - name: Generate Android project
+        run: |
+          flutter create --platforms=android --project-name mindloop --org com.mindloop --empty /tmp/mindloop_scaffold
+          cp -R /tmp/mindloop_scaffold/android ./android
+          sed -i 's/android:label="mindloop"/android:label="MindLoop"/' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MindLoop-debug-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
