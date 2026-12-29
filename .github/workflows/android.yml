@@ -10,6 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify Java version
+        run: java -version
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -21,7 +28,10 @@ jobs:
           sed -i 's/android:label="mindloop"/android:label="MindLoop"/' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - run: flutter build apk --debug
+      - name: Verify Gradle Java version
+        run: cd android && ./gradlew --version
+      - name: Build debug APK
+        run: flutter build apk --debug -v
       - uses: actions/upload-artifact@v4
         with:
           name: MindLoop-debug-APK
